@@ -96,12 +96,13 @@ We use a **3-Layer Hybrid Spatial Model** from a single 5-minute room scan (see 
 | Status | Stage | Simple Description | Target Price / Goal |
 | :---: | :--- | :--- | :--- |
 | 🟢 | **Market & Brand Strategy** | Defined brand voice, target market sizing, and cold-start data plan | Documented in `prd.md`, `branding-brief.md`, `data-strategy.md` |
-| 🟢 | **Consumer-Wedge Plan** | Strategy to launch checklist + quick-search app directly to travel nurses first | Documented in `consumer-wedge-gtm.md` |
+| 🟢 | **Free nurse adoption plan** | Nurses can use the AR game and share supply locations free of charge | Documented in `consumer-wedge-gtm.md` |
 | 🔴 | **Waitlist & Nurse Creator Videos** | Simple landing page (`supplycloset.app`) and short nurse videos showing the pain | 50–100 beta nurses on waitlist |
-| 🔴 | **Stage 1: Individual Nurse App** | Self-serve download for travel nurses, float pool, and new grads | $4.99/mo or $39/yr |
-| 🟡 | **Stage 2: Unit Plan** | Pitch charge nurses once 5+ nurses on the same floor use the app | $49/mo per unit |
-| 🟡 | **Stage 3: Hospital Facility Plan** | Dashboards for materials management showing stockouts and search trends | $25k–$75k/yr per hospital |
-| 🟡 | **Stage 4: Vendor Data Subscriptions** | De-identified supply usage insights for suppliers and GPOs | $5k–$25k/mo API/reports |
+| 🔴 | **Stage 1: Free Nurse App** | Self-serve download for travel nurses, float pool, and new grads | Always free for nurses |
+| 🟡 | **Validate revenue from other payers** | Find an institutional or partner service buyers will pay for | Business model and pricing to validate |
+| 🟡 | **Unit Services** | Explore services purchased by a unit or its hospital | Institutional payer and offering to validate |
+| 🟡 | **Hospital Facility Plan** | Explore dashboards for materials management showing stockouts and search trends | Hospital pricing to validate |
+| 🟡 | **Vendor Data Subscriptions** | Explore aggregate supply insights for suppliers and GPOs | Data product, permissions and pricing to validate |
 
 ---
 

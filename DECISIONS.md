@@ -17,7 +17,7 @@ This document is the single source of truth for major product, technical, commer
 | 🟢 | **DEC-002** | 2026-04-12 | **Zero PHI & On-Device Camera Privacy** | Never collect patient info; camera frames stay on the phone and are never uploaded |
 | 🟢 | **DEC-003** | 2026-04-13 | **3-Layer Cold-Start Data Plan** | Pre-seed 200 FDA GUDID supplies + 20 procedure kits; nurses crowdsource local shelf/bin spots |
 | 🟢 | **DEC-004** | 2026-04-14 | **Parent Company: Texas AI Consulting, LLC** | SupplyCloset is built and owned under Texas AI Consulting, LLC (SDVOSB, SAM UEI `LE9JXUK4C3P3`) |
-| 🟢 | **DEC-005** | 2026-04-16 | **Consumer-Wedge GTM Before Enterprise** | Ship text + checklist app directly to travel nurses ($4.99/mo) first instead of waiting on slow hospital sales |
+| 🟢 | **DEC-005** | 2026-04-16 | **Nurse Adoption and Spatial R&D** | Free nurse adoption builds the community while research advances AR reliability |
 | 🟢 | **DEC-006** | 2026-04-20 | **Server-Verified XP & Safe Writes** | All XP/badges are verified by Cloud Functions; Firestore rules block role tampering and require version checks |
 | 🟢 | **DEC-007** | 2026-04-24 | **Hardware-Free Doorway AR Origin** | No QR codes, beacons, or RFID tags required; AR initializes from the supply room doorway (`Set Start`) |
 | 🟢 | **DEC-008** | 2026-10-21 | **3-Layer "God's Eye View" Digital Twin** | Combine Point Clouds (phone localization), Clickable 3D Bin Boxes (search/fly-to), and Gaussian Splats (visual layer) in one room first |
@@ -29,11 +29,16 @@ This document is the single source of truth for major product, technical, commer
 | 🟢 | **DEC-014** | 2026-11-16 | **Room-Aware Sticky Feature Dots & Finger-in-Bin Detection** | Replaced static 2D scan overlay with on-device corner/edge feature extraction (`CameraImage` YUV420 stream), native Android 3D orientation sensors (`Sensor.TYPE_GAME_ROTATION_VECTOR`), triangulation mesh, and 3D Bin Box finger/hand-in-bin + touch read |
 | 🟢 | **DEC-015** | 2026-11-23 | **Firebase Rules Ownership Restored (3DPrintYou Migrated)** | 3DPrintPosters / 3DPrintYou migrated off `gen-lang-client-0675309660` to dedicated `app-3dprintyou` on 2026-11-23; SupplyCloset again owns and deploys `supply-closet/firebase/firestore.rules` directly |
 | 🟢 | **DEC-016** | 2026-11-28 | **Closet ownership is the game objective** | Reward nurses for sharing accurate locations, with room ownership and naming as the game goal |
+| 🟢 | **DEC-017** | 2026-11-28 | **Always free for nurses** | Revenue comes from other payers. Institutional and partner offerings need validation. |
 | 🔴 | **OPEN-001** | 2026-11-07 | **Phase I Pilot Site & Advisors** | Select nursing simulation lab / unit partner and CV + nursing advisors for the NSF pitch and proposal |
 
 ---
 
 ## Detailed Decision Records
+
+### DEC-017 — Always free for nurses
+
+SupplyCloset will never charge nurses. The owner confirmed this direction on November 28, 2026. Revenue should come from other payers, with hospital or unit services, partnerships and supplier analytics as options to evaluate. Buyer demand, the offering and pricing remain open. This decision supersedes the earlier individual nurse subscription proposal.
 
 ### DEC-016 — Earn ownership by helping the floor
 
@@ -72,13 +77,13 @@ The business goal is repeat participation that keeps the map accurate. Judge suc
 - **Decision:** SupplyCloset is developed and owned by **Texas AI Consulting, LLC** (San Antonio, TX), a Service-Disabled Veteran-Owned Small Business (SDVOSB) registered in SAM.gov (`UEI: LE9JXUK4C3P3`), founded by Eliud ("Elliott") Lamboy.
 - **Docs Reconciled:** [funding-strategy.md](funding-strategy.md), [nsf-project-pitch-draft.md](nsf-project-pitch-draft.md).
 
-### DEC-005: Dual-Track Strategy — Consumer Wedge (v1) + SBIR Spatial R&D (v2)
-- **Date:** April 16, 2026 & November 7, 2026
+### DEC-005: Nurse Adoption and Spatial R&D
+- **Date:** April 16, 2026, refined November 7 and November 28, 2026
 - **Status:** 🟢 Active
 - **Context:** Original [prd.md](prd.md) put full AR shelf overlays on the critical path for MVP and targeted hospital enterprise sales first. Both create long delays before revenue.
-- **Decision:** Run two complementary tracks:
-  1. **Commercial Track ([consumer-wedge-gtm.md](consumer-wedge-gtm.md)):** Ship fast to individual travel/float/new-grad nurses ($4.99/mo) using procedure checklists, barcode tagging, and **plain-text shelf/bin locations**. Use unit density (5+ nurses on a floor) to pull unit subscriptions ($49/mo) and hospital facility deals ($25k–$75k/yr).
-  2. **R&D Track ([funding-strategy.md](funding-strategy.md)):** Use non-dilutive federal SBIR funding to pay for the hard AR/computer-vision bin-level relocalization research without blocking the v1 commercial launch.
+- **Decision:** Run two complementary tracks.
+  1. **Adoption and business development.** Distribute the AR game free to nurses, build useful location coverage on a floor, and validate revenue from institutional or partner buyers. See [the adoption plan](consumer-wedge-gtm.md) and DEC-017.
+  2. **Research.** Pursue funding for shared localization and reliable bin guidance while developing the game. See [the funding strategy](funding-strategy.md).
 - **Docs Reconciled:** Reconciles [prd.md](prd.md) (Phase 1 AR) with [consumer-wedge-gtm.md](consumer-wedge-gtm.md) and [funding-strategy.md](funding-strategy.md).
 
 ### DEC-006: Server-Authoritative Gamification & Optimistic Concurrency

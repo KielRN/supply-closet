@@ -57,7 +57,7 @@ NSF and NIH fund **technical risk**, not routine app development. Our own Octobe
 - time-to-find reduction versus baseline;
 - location accuracy after N weeks of crowdsourcing.
 
-**How this fits the consumer wedge:** The [consumer-wedge GTM](consumer-wedge-gtm.md) drops AR from v1 to reach revenue faster. The two plans are complementary: the wedge ships the text-based product and builds the dataset, while SBIR money funds the AR research the wedge postponed. Proposals should present the wedge as early commercial traction, not as competing scope.
+**How this fits nurse adoption.** The [adoption plan](consumer-wedge-gtm.md) keeps the AR game free for nurses. Research funding would support more reliable shared room localization and bin guidance. Commercial work should validate institutional or partner purchases. Report nurse participation and paying customer traction separately in proposals.
 
 ---
 

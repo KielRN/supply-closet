@@ -1,130 +1,46 @@
-# SupplyCloset — Consumer-Wedge GTM (Faster-to-Revenue Variant)
+# SupplyCloset — Free Nurse Adoption and Business Development
 
-**Status:** Alternative GTM proposal
-**Relationship to existing docs:** Reframes the launch sequence in [prd.md](prd.md). Hospital admin portal and vendor data API (Phase 3 in the PRD) remain the long-term prize — this doc proposes a different path to get there.
+**Updated November 28, 2026.** SupplyCloset is always free for nurses. This plan replaces the earlier individual subscription proposal and follows DEC-017 in [the decisions log](DECISIONS.md).
 
----
+## Why nurses participate
 
-## Why this variant exists
+SupplyCloset is an AR game designed for women ages 25–35 who work as bedside nurses. The player's goal is to earn ownership of a supply closet by sharing and confirming accurate supply locations. XP, room progress and bounties make those contributions rewarding.
 
-The PRD ([prd.md](prd.md)) as written targets hospital materials management and charge nurses as buyers. That's where the real ARR lives, but hospital sales cycles are 6–18 months, HIPAA/BAA procurement gates add months more, and pilots often stall without converting.
+A new hire, travel nurse or float nurse benefits from the knowledge of nurses who already know the room. During an urgent search, a nurse can find equipment they rarely access. The useful outcome is less time looking and more time with patients.
 
-A consumer-wedge GTM lets the product generate revenue in month 1 instead of month 12, and uses bottom-up adoption to pull enterprise sales rather than push them.
+## Adoption
 
-**Core insight:** travel nurses, float-pool RNs, and new grads have the same pain as staff nurses but zero institutional gatekeepers. They can download an app and pay $4.99 today.
+Start with one real room and a small group of nurses. Invite nurses through their floor community and nursing groups. Let them find, tag and confirm supplies, then measure whether they return and whether a teammate can use their locations.
 
----
+Keep the AR hunt prominent and shelf and bin directions available throughout. The room ownership goal and its planned naming privilege are part of the game. Later features are prioritized in [ROADMAP.md](ROADMAP.md).
 
-## Scope cut: drop AR for v1
+## Potential revenue from other payers
 
-The AR overlay is the product's most distinctive feature — and its biggest technical risk. Getting reliable shelf-level overlays in cluttered supply rooms across thousands of layouts is a hard CV problem. Don't bet the company on it before you know nurses will pay for the underlying utility.
+These are options to evaluate. The business model and prices still need validation.
 
-**v1 is just:**
-- Curated checklists for the 20 most common procedures (already P0 in the PRD)
-- Crowdsourced supply location data *as text* — "IV start kit: Supply Room B, shelf 3, bin 12"
-- Barcode scanning for tagging (already P0)
-- Gamification + unit leaderboards (already P1)
-- Facility/unit scoping (already P0)
+| Potential payer | Offering to explore | Evidence to gather |
+| :--- | :--- | :--- |
+| Hospital or unit budget | Dashboards and supply room services | A buyer's recurring need, budget and willingness to purchase |
+| Nursing organization or staffing agency | A partnership supporting floor onboarding and adoption | Partner interest and the service they would fund |
+| Supplier or group purchasing organization | Aggregate supply-placement and stockout analytics | Useful data coverage, permissions and willingness to purchase |
 
-**AR becomes v2** — added once there's enough location data per unit to make the overlay accurate, and enough paying users to justify the CV investment.
+Nurse participation and institutional purchasing are separate measures. Free nurse use can establish the product's value while the team validates a paying customer.
 
-This collapses the MVP from 4 months to ~6 weeks.
+## Initial pilot
 
----
+1. Recruit nurses for one room, including nurses new to the floor.
+2. Map common supplies and test an AR hunt to a bin beside the doorway.
+3. Compare time to find supplies, correct-bin accuracy and repeat contributions.
+4. Ask nurses whether earning a closet makes them want to contribute again.
+5. Discuss the results with potential institutional or partner buyers and identify a concrete service to test.
 
-## Revenue ladder
+## Decisions to make after the pilot
 
-| Stage | Customer | Price | Motion |
-|---|---|---|---|
-| **1. Nurse** | Individual RN | $4.99/mo or $39/yr | App store, self-serve |
-| **2. Unit** | Charge nurse / floor | $49/mo per unit | PLG — pitched once 5+ nurses on a floor are active |
-| **3. Facility** | Materials management / CNO | $500–2,000/mo per facility | Inside sales once 3+ units on one facility are on unit plans |
-| **4. Vendor data** | Supply vendors (BD, Cardinal, Medline) | $5k–25k/mo API contracts | Enterprise sales once multi-facility data coverage exists |
+| Question | Next action |
+| :--- | :--- |
+| Can another nurse find a supply from a contributed location? | Improve coverage and guidance where lookups fail. |
+| Do nurses return and keep locations current? | Adjust the game around observed participation. |
+| Which organization sees enough value to fund a service? | Validate that buyer's problem and proposed offering. |
+| What will that organization pay? | Test pricing with prospective buyers. |
 
-You don't start at rung 4. You climb.
-
----
-
-## Target user for v1: travel nurses
-
-Why travel nurses first:
-- Highest pain: new unit every 13 weeks, zero institutional knowledge
-- Highest willingness to pay: already pay for scrubs, stethoscopes, NCLEX tools, CEU subscriptions
-- Concentrated channels: travel nurse Facebook groups, Reddit r/TravelNursing, Trusted Health / Aya / Vivian communities, nursing TikTok
-- No hospital gatekeeper: they download the app, period
-- Natural evangelists: they land on a new unit and tell staff nurses "this saved me on my last contract"
-
-Secondary v1 user: **new grad nurses in their first 90 days** — same pain profile, same zero-gatekeeper access.
-
----
-
-## 30-day wedge plan
-
-Week 1 — **Content + waitlist**
-- Landing page with the one-liner from the PRD: "Never hunt for supplies again."
-- 3 short TikTok/Reels videos per week from a nurse creator (partner, not employee) demonstrating the pain
-- Waitlist signup — collect email + facility + role
-
-Week 2 — **TestFlight / closed beta**
-- Procedure checklists for the top 20 procedures (curate from existing nursing references — not clinical advice, just kit contents)
-- Manual supply tagging (no AR)
-- Simple leaderboard
-- 50–100 travel nurses from the waitlist
-
-Week 3 — **Paid launch**
-- $4.99/mo or $39/yr in App Store / Play Store
-- First paid conversion target: 5% of beta users = a handful of paying customers, but real revenue and real feedback
-- Affiliate link for travel nurse influencers (30% first-year rev share)
-
-Week 4 — **Unit-level hook**
-- When the app detects 5+ active users on the same unit, surface: "Your unit has a SupplyCloset community — want to share it with your charge nurse?"
-- Email capture → charge nurse outreach → $49/mo/unit pitch
-
-By day 60, there's MRR from individual nurses. By day 90, there's at least one paying unit. By month 6, there's enough multi-unit footprint at one facility to start a facility-level conversation — the conversation the PRD originally wanted to start on day 1.
-
----
-
-## What stops being on the critical path
-
-- **AR camera overlay** — v2, after location data exists
-- **Hospital admin portal** — v3, unchanged from PRD but no longer blocking
-- **SAML/SSO, HIPAA BAAs, IT security reviews** — not required for B2C
-- **Sales team** — not needed until facility-level deals
-- **Epic/Cerner integrations** — already out of scope per PRD, stays out
-
----
-
-## What changes in the PRD
-
-- **Phase 1 MVP**: drop AR camera view from P0 → move to v2. Everything else stays.
-- **Phase 2**: add "Individual nurse subscription" and "Unit subscription" as P0 monetization features.
-- **Non-functional requirements**: the `< 500ms AR latency` target is deferred with AR itself. The rest stand.
-- **Privacy**: stronger, not weaker — no hospital data flow means no PHI risk at all in v1.
-
----
-
-## Risks this variant introduces
-
-- **Thin moat at the consumer tier** — another app could clone the checklist + tagging feature. Mitigation: the crowdsourced location database per unit is the moat, and it compounds faster with bottom-up adoption than with slow hospital rollouts.
-- **App store ToS** — some medical apps get flagged. Mitigation: position as a workflow/productivity tool for nurses, not a clinical decision tool. No dosing, no patient data.
-- **Facility pushback** — some hospitals may view unofficial nurse tools as a security concern. Mitigation: no PHI, no patient data, no hospital network access required. It's a nurse's personal productivity tool, like a stethoscope.
-
----
-
-## Decision gates
-
-**Day 30:** Are beta users tagging supplies without being paid to? If no → the crowdsourcing loop is broken, fix before launch.
-
-**Day 90:** Is there at least one paying unit? If no → the PLG motion isn't working; fall back to direct charge-nurse sales.
-
-**Day 180:** Is facility-level conversion conversation happening organically? If yes → hire first AE. If no → stay consumer-only and re-evaluate the ARR thesis.
-
----
-
-## Why this is lower risk than the original plan
-
-- Revenue on day 21 instead of month 9+
-- No HIPAA / BAA / procurement dependency for v1
-- AR technical risk deferred until demand is proven
-- Enterprise motion becomes *pulled* by footprint, not *pushed* by cold outreach
-- Same end-state vision as the PRD — different, faster path to get there
+The [funding strategy](funding-strategy.md) covers research funding for spatial accuracy. Report grants, free nurse adoption and customer revenue separately.

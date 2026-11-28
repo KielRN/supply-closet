@@ -8,6 +8,7 @@ This file provides workspace context, conventions, and guardrails for any AI cod
 
 - **Product:** **SupplyCloset** (`supplycloset.app`) is an AR supply-finding game for hospital nurses. Nurses tag, confirm and find supplies in real rooms.
 - **Owner:** Texas AI Consulting, LLC (SDVOSB).
+- **Nurse access:** SupplyCloset is always free for nurses. Revenue must come from other payers. Institutional plans and partnerships are options to validate.
 - **Authoritative Trackers:**
   - [`HANDOFF.md`](HANDOFF.md) — Latest session handoff, current phone test state, and immediate next tasks.
   - [`ROADMAP.md`](ROADMAP.md) — Current work, planned post-MVP improvements and production-optional wishlist ideas.

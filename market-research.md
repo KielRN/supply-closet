@@ -128,7 +128,7 @@ For SupplyCloset, gamification serves a dual purpose: it drives adoption (critic
 
 **Beachhead segment:** Travel nurses and float pool nurses — the people who change units most frequently and feel the supply-finding pain most acutely.
 
-**Entry strategy:** Free tier for individual nurses (build the crowdsourced dataset), paid tier for hospitals wanting facility-wide dashboards and supply room optimization. Data products sold separately to vendors and GPOs.
+**Entry strategy:** SupplyCloset is always free for nurses. Explore hospital purchases of dashboards and supply room services, partnerships, and aggregate data products for vendors and GPOs. The offering, pricing and demand need validation. See DEC-017 in [the decisions log](DECISIONS.md).
 
 **Distribution:** Organic adoption through nursing communities (NurseTok, allnurses.com, nursing subreddits), partnerships with travel nurse agencies, and direct sales to hospital supply chain directors.
 

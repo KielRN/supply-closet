@@ -2,6 +2,8 @@
 
 SupplyCloset is an AR game for hospital nurses. **The goal is to earn ownership of a supply closet** by helping teammates find what's actually on the shelves. Each time a nurse tags a bin or confirms a location, the next person on the floor has a better map.
 
+**Always free for nurses.** The business will seek revenue from other payers. Hospital and unit services, partnerships, and supplier analytics are options to evaluate.
+
 **Owner:** Texas AI Consulting, LLC (SDVOSB)  
 **Primary Trackers:** [ROADMAP.md](ROADMAP.md) · [DECISIONS.md](DECISIONS.md) · [USER.md](USER.md) · [CHANGELOG.md](CHANGELOG.md) · [AGENTS.md](AGENTS.md)
 
@@ -67,7 +69,7 @@ SupplyCloset/
 | **[USER.md](USER.md)** | Simple step-by-step phone setup & room-testing guide (**Moto G Stylus 5G - 2024**) |
 | **[AGENTS.md](AGENTS.md)** | Workspace instructions, commands, and safety invariants for AI assistants |
 | **[prd.md](prd.md)** | Original Product Requirements Document (user flows, personas, gamification design) |
-| **[consumer-wedge-gtm.md](consumer-wedge-gtm.md)** | Faster-to-revenue B2C → PLG rollout plan starting with travel nurses ($4.99/mo) |
+| **[consumer-wedge-gtm.md](consumer-wedge-gtm.md)** | Free nurse adoption and revenue options with institutional and partner payers |
 | **[tech-architecture.md](tech-architecture.md)** | Mobile, Firebase, and GCP system architecture |
 | **[data-strategy.md](data-strategy.md)** | Cold-start solution using FDA GUDID, openFDA, procedure kits, and "Founding Tagger" mechanics |
 | **[branding-brief.md](branding-brief.md)** | Brand voice, color palette, typography, and clinical UX principles (30-second & glove-friendly rules) |
