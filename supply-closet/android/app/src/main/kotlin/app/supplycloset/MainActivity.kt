@@ -58,6 +58,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                 }
                 val scanner = Intent(this, DoorwayActivity::class.java)
                     .putExtra("mode", mode)
+                    .putExtra("claimSupply", mode == "find" && call.argument<Boolean>("claimSupply") == true)
                     .putExtra("roomName", call.argument<String>("roomName"))
                     .putExtra("label", call.argument<String>("label"))
                 if (width != null && (!width.isFinite() || width <= 0)) {

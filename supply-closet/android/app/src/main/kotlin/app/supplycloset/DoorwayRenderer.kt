@@ -14,13 +14,16 @@ import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 
 /** Composites the texture and projected points from the same ARCore frame into one GL surface. */
+internal data class ScanHud(val message: String, val phase: ScanPhase, val canConfirm: Boolean, val canSave: Boolean)
+
 internal class DoorwayRenderer(
     private val density: Float,
     private val rotation: () -> Int,
     private val savedPoint: FloatArray?,
     private val savedWidth: Float?,
-    private val status: (String, Boolean, Boolean) -> Unit,
+    private val status: (ScanHud) -> Unit,
     private val saved: (Pair<FloatArray, Float>) -> Unit,
+    private val found: () -> Unit,
     private val failure: (String) -> Unit,
 ) : GLSurfaceView.Renderer {
     @Volatile var session: Session? = null
@@ -39,15 +42,18 @@ internal class DoorwayRenderer(
     private var confirmRequested = false
     private var saveRequested = false
     private var failed = false
-    private var lastStatus: Triple<String, Boolean, Boolean>? = null
+    private var lastStatus: ScanHud? = null
+    private var foundRequested = false
     private val quad = floats(8).apply { put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)); rewind() }
     private val uv = floats(8)
-    private var markers = floats(3 * 256)
+    private val markers = floats(3 * 2) // Two door corners during calibration, one bin after confirmation.
 
     fun tap(x: Float, y: Float) = tracker.tap(x, y)
     fun confirm() { confirmRequested = true }
     fun save() { saveRequested = true }
+    fun confirmFound() { foundRequested = true }
     fun reset() {
+        foundRequested = false
         confirmRequested = false
         saveRequested = false
         tracker.reset()
@@ -120,18 +126,19 @@ internal class DoorwayRenderer(
             glDisableVertexAttribArray(cameraPosition)
             glDisableVertexAttribArray(cameraUv)
 
-            val overlay = tracker.update(frame, width, height, savedPoint, savedWidth)
+            val overlay = tracker.update(active, frame, width, height, savedPoint, savedWidth, confirmRequested)
             drawMarkers(overlay.points)
             val tracking = frame.camera.trackingState == TrackingState.TRACKING
             val canConfirm = tracking && overlay.canConfirm
             val canSave = tracking && savedPoint == null && overlay.canSave
-            val next = Triple(overlay.message, canConfirm, canSave)
+            val next = ScanHud(overlay.message, overlay.phase, canConfirm, canSave)
             if (lastStatus != next) {
                 lastStatus = next
-                status(next.first, next.second, next.third)
+                status(next)
             }
-            if (confirmRequested && canConfirm) tracker.confirm()
             if (saveRequested && canSave) tracker.save()?.let(saved)
+            if (foundRequested && tracking && savedPoint != null && overlay.phase == ScanPhase.TARGET) found()
+            foundRequested = false
             confirmRequested = false
             saveRequested = false
         } catch (e: Exception) {
@@ -141,15 +148,9 @@ internal class DoorwayRenderer(
 
     private fun drawMarkers(points: List<FloatArray>) {
         if (points.isEmpty()) return
-        if (markers.capacity() < points.size * 3) markers = floats(points.size * 3)
         markers.clear()
-        // Rasterize the stable landmarks after the feature cloud, so nearby points never hide them.
-        for (features in listOf(true, false)) {
-            for (p in points) {
-                if ((p[2] == 0f) == features) {
-                    markers.put(2f * p[0] / width - 1f).put(1f - 2f * p[1] / height).put(p[2])
-                }
-            }
+        for (p in points) {
+            markers.put(2f * p[0] / width - 1f).put(1f - 2f * p[1] / height).put(p[2])
         }
         markers.flip()
         glUseProgram(markerProgram)
@@ -209,7 +210,7 @@ internal class DoorwayRenderer(
             void main() {
                 k = kind;
                 gl_Position = vec4(pos, 0., 1.);
-                gl_PointSize = density * (kind < 0.5 ? 4. : (kind == 3. ? 34. : 23.));
+                gl_PointSize = density * (kind == 3. ? 52. : 26.);
             }
         """
         private const val MARKER_FRAGMENT = """
@@ -218,13 +219,20 @@ internal class DoorwayRenderer(
             void main() {
                 vec2 q = gl_PointCoord * 2. - 1.;
                 float r = length(q);
+                if (k == 3.) {
+                    float diamond = abs(q.x) + abs(q.y);
+                    float rim = abs(diamond - 0.77);
+                    bool tick = min(abs(q.x), abs(q.y)) < 0.052 && diamond > 0.56 && diamond < 0.95;
+                    if (rim > 0.07 && !tick && r > 0.065) discard;
+                    gl_FragColor = vec4(rim > 0.04 && !tick && r > 0.065
+                        ? vec3(0.03, 0.12, 0.14) : vec3(0.53, 1.0, 0.77), 1.);
+                    return;
+                }
                 if (r > 1.) discard;
                 vec3 dark = vec3(0.04, 0.12, 0.16);
-                vec3 color = k < 0.5 ? vec3(0.55, 1., 0.92) :
-                    (k > 3.5 ? vec3(1., 0.76, 0.23) : (k == 3. ? vec3(0.40, 1., 0.65) : vec3(0.22, 0.91, 1.)));
-                if (k > 0.5 && r < 0.63) {
-                    if (k == 3. && min(abs(q.x),abs(q.y)) < 0.06) color = dark;
-                    else if (r > 0.51) color = dark;
+                vec3 color = k > 3.5 ? vec3(1., 0.76, 0.23) : vec3(0.22, 0.91, 1.);
+                if (r < 0.63) {
+                    if (r > 0.51) color = dark;
                     else discard;
                 }
                 gl_FragColor = vec4(r > 0.86 ? dark : color, 1.);

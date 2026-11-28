@@ -13,7 +13,9 @@ Use this skill whenever completing a milestone, making an architectural/product 
 - **Simple Terms:** Write descriptions in plain, everyday English—avoid dense jargon.
 - **Status Emojis:** Always use circle emojis in the `Status` column:
   - `🟢` = Done / Complete
-  - `🔴` = To Do / Next
+  - `🔴` = Required MVP work or an open item on a current business track
+  - `🟡` = Planned improvement that should ship after MVP
+  - `🔵` = Future wishlist idea, optional for production
 - Keep the **Top Priorities Right Now** table at the top of [`ROADMAP.md`](../../ROADMAP.md) aligned with the detailed track tables below it.
 
 ## 2. Decisions Log (`DECISIONS.md`)

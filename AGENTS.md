@@ -6,14 +6,22 @@ This file provides workspace context, conventions, and guardrails for any AI cod
 
 ## 1. Quick Orientation
 
-- **Product:** **SupplyCloset** (`supplycloset.app`) — a mobile app that helps hospital nurses find clinical supplies in seconds using procedure checklists, crowdsourced shelf/bin locations, barcode scanning, and doorway-initialized AR guidance.
+- **Product:** **SupplyCloset** (`supplycloset.app`) is an AR supply-finding game for hospital nurses. Nurses tag, confirm and find supplies in real rooms.
 - **Owner:** Texas AI Consulting, LLC (SDVOSB).
 - **Authoritative Trackers:**
   - [`HANDOFF.md`](HANDOFF.md) — Latest session handoff, current phone test state, and immediate next tasks.
-  - [`ROADMAP.md`](ROADMAP.md) — Current status (`🟢` Done / `🔴` To Do) across all tracks.
+  - [`ROADMAP.md`](ROADMAP.md) — Current work, planned post-MVP improvements and production-optional wishlist ideas.
   - [`DECISIONS.md`](DECISIONS.md) — Single source of truth when older docs (`prd.md`, `tech-architecture.md`) differ from newer decisions.
   - [`USER.md`](USER.md) — Simple phone setup, USB connection, and room-mapping guide for the user's test device (**Moto G Stylus 5G - 2024**).
   - [`CHANGELOG.md`](CHANGELOG.md) — Chronological history of changes.
+
+### Who we design for and why they play
+
+Design for bedside nurses. The primary design audience is women ages 25–35, and nurses of any age or gender should feel welcome. Think especially of a new hire, travel nurse or float nurse on an unfamiliar floor. A shelf and bin that a regular knows by heart can save a teammate a trip asking around. In an emergency such as chest tube placement, finding a rarely used supply quickly gives the nurse more time with the patient.
+
+Gamification is central to the product and business. **The player's goal is to earn ownership of a supply closet in the game.** Make it enjoyable to tag a real location, confirm a bin, or fill a teammate's supply bounty. Show the target, the result and progress toward ownership. Keep AR prominent and shelf/bin directions easy to reach, including during urgent lookups.
+
+The existing Room Captain title rewards the room's top tagger and unlocks hints. Build on it for ownership and the ability to rename the room in the app. XP exists today. Additional points, owner-placed AR decorations, and procedure links to videos or general guidelines are roadmap items. Check their priority before implementing them.
 
 ---
 
@@ -84,7 +92,7 @@ flutter build apk --debug
    - Touch targets must be at least **48×48 dp** (glove-friendly) with high-contrast colors for fluorescent supply rooms.
    - Always display plain **Shelf + Bin** text directions so a nurse is never blocked if AR is unavailable or uncalibrated.
 4. **Documentation & Roadmap Style:**
-   - When updating [`ROADMAP.md`](ROADMAP.md) or status tables, use **simple, easy-to-read terms** inside Markdown tables with `🟢` (Done) and `🔴` (To Do) circle emojis.
+   - Use plain language in roadmap tables. Mark completed work 🟢, required MVP or current-track work 🔴, planned post-MVP improvements 🟡, and future wishlist ideas optional for production 🔵.
 5. **Secrets Protection:**
    - Never commit `.env`, `google-services.json`, `GoogleService-Info.plist`, or service account keys.
 6. **Firebase Project Ownership (`gen-lang-client-0675309660`):**

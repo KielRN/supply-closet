@@ -1,11 +1,21 @@
 # SupplyCloset — Session Handoff (`HANDOFF.md`)
 
-**Date:** November 9, 2026  
+**Date:** November 28, 2026
 **Connected Test Device:** Moto G Stylus 5G - 2024 (`ZY22KP4X7C` via USB)  
 **Firebase Project:** `gen-lang-client-0675309660`  
 **Related Trackers:** [ROADMAP.md](ROADMAP.md) · [DECISIONS.md](DECISIONS.md) · [USER.md](USER.md) · [AGENTS.md](AGENTS.md)
 
 ---
+
+## AR Finder hunt build — November 28, 2026
+
+Finder now features the room preview, XP progress and **Start AR hunt** for a mapped target. The Android camera shows three stages and a diamond over the tracked bin. **Found it** confirms the selected supply through the existing reward flow. Flutter analysis, 11 Flutter tests, 6 Android tests and Functions lint passed. The debug APK was installed over the existing app on the Moto and launched successfully. Finder showed the saved target at Shelf A, Bin 1 and opened the native camera at **01 / 03 ALIGN DOORWAY** for the 18G IV Catheter. Physical side-wall placement after the turn still needs an in-room check.
+
+## Android side-wall bin test — November 27, 2026
+
+The simplified Finder and scanner were also installed on the Moto. On the phone, opening **Find** showed the 18G IV Catheter and **Shelf A, Bin 1**. Tapping it exposed **Find from doorway**, **Found it** and **Report missing**. Opening the camera showed the shelf/bin label and doorway tracking prompt. Physical confirmation and the side-wall accuracy check still require movement in the room.
+
+The user tested the ARCore scanner and reported difficulty turning 90° from the doorway to a bin. Room setup and Finder now use a single room anchor after **Confirm** and retain it through temporary tracking pauses. The updated debug APK was installed over the existing app and launched on the Moto G Stylus 5G (2024). The next phone test is to save a side-wall bin with the doorway fully out of view, then reopen Finder and check marker placement and recovery at the shelf. See the [phone test guide](USER.md).
 
 ## Android doorway pilot — November 21, 2026
 

@@ -9,6 +9,7 @@ import com.google.ar.core.HitResult
 import com.google.ar.core.Plane
 import com.google.ar.core.Point
 import com.google.ar.core.Pose
+import com.google.ar.core.Session
 import com.google.ar.core.TrackingState
 import com.google.ar.core.exceptions.NotTrackingException
 import com.google.ar.core.exceptions.NotYetAvailableException
@@ -18,7 +19,9 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-data class DoorOverlay(val message: String, val points: List<FloatArray>, val canConfirm: Boolean, val canSave: Boolean)
+enum class ScanPhase { DOORWAY, SEEK_BIN, TARGET, PAUSED }
+data class DoorOverlay(val message: String, val points: List<FloatArray>, val canConfirm: Boolean,
+                       val canSave: Boolean, val phase: ScanPhase = ScanPhase.DOORWAY)
 
 private data class Pixel(val x: Float, val y: Float) {
     fun distanceSquared(p: Pixel): Float = (x - p.x) * (x - p.x) + (y - p.y) * (y - p.y)
@@ -176,43 +179,50 @@ private class CornerState {
     }
 }
 
-class DoorTracker {
+internal class ConfirmedDoorway(private val anchor: Anchor, private val width: Float) {
+    fun trackingState(camera: TrackingState): TrackingState {
+        val door = anchor.trackingState
+        if (camera == TrackingState.STOPPED || door == TrackingState.STOPPED) return TrackingState.STOPPED
+        if (camera == TrackingState.PAUSED || door == TrackingState.PAUSED) return TrackingState.PAUSED
+        return TrackingState.TRACKING
+    }
+
+    fun currentBasis() = DoorBasis(anchor.pose, width)
+    fun detach() = anchor.detach()
+}
+
+internal class DoorTracker(private var doorway: ConfirmedDoorway? = null) {
     private val corners = Array(2) { CornerState() }
-    private var aligned = false
-    private var allowConfirm = false
     private var manual = false
     private var pendingTap: Pixel? = null
     private var lastSample = 0L
     private var bin: Anchor? = null
-    private var binEye: DoorVec? = null
+    private var binPrompt = TURN_TO_BIN
+    private var binEyeLocal: DoorVec? = null
     private var binChecks = 0
     private var validBin = false
     private var currentSave: Pair<FloatArray, Float>? = null
-    private var startupMessage = "Inside the room, face the doorway. Keep both upper opening corners visible."
+    private val doorwayPrompt = "Face the door from inside. Fit both upper frame corners in view."
+    private var startupMessage = doorwayPrompt
 
     fun tap(x: Float, y: Float) { pendingTap = Pixel(x, y) }
-    fun confirm() {
-        if (allowConfirm) {
-            aligned = true
-            allowConfirm = false
-        }
-    }
     fun save() = currentSave?.let { it.first.copyOf() to it.second }
     fun reset() {
         corners.forEach { it.clear() }
-        clearBin()
+        clearBin(TURN_TO_BIN)
         manual = false
-        aligned = false
-        allowConfirm = false
+        doorway?.detach()
+        doorway = null
         pendingTap = null
         lastSample = 0L
-        startupMessage = "Inside the room, face the doorway. Keep both upper opening corners visible."
+        startupMessage = doorwayPrompt
     }
     fun close() = reset()
-    private fun clearBin() {
+    private fun clearBin(prompt: String) {
         bin?.detach()
         bin = null
-        binEye = null
+        binPrompt = prompt
+        binEyeLocal = null
         binChecks = 0
         validBin = false
         currentSave = null
@@ -306,17 +316,17 @@ class DoorTracker {
 
     private fun sampleBin(frame: Frame, view: ViewGeometry, room: DoorBasis, tap: Pixel?) {
         if (tap != null) {
-            clearBin()
+            clearBin("Move slowly along the shelf, then tap the front of the bin again.")
             val hit = hits(frame, tap, false).firstOrNull() ?: return
             val pos = DoorVec.from(hit.hitPose.translation)
             if (room.local(pos).z < -0.12f) return
             bin = makeAnchor(hit, pos)
-            binEye = view.eye
+            binEyeLocal = room.local(view.eye)
             return
         }
         if (validBin) return
         val pos = bin?.pose?.translation?.let(DoorVec::from) ?: return
-        val start = binEye ?: return
+        val start = binEyeLocal?.let(room::world) ?: return
         val p = view.project(pos) ?: return
         val ray = view.ray(p) ?: return
         if ((view.eye - start).cross(ray.direction).length() < 0.055f) return
@@ -329,38 +339,39 @@ class DoorTracker {
         validBin = binChecks >= 2
     }
 
-    fun update(frame: Frame, width: Int, height: Int, savedPoint: FloatArray?, savedWidth: Float?): DoorOverlay {
-        if (frame.camera.trackingState != TrackingState.TRACKING || width <= 0 || height <= 0 ||
-            corners.any { it.anchor != null && it.anchor?.trackingState != TrackingState.TRACKING }) {
+    fun update(session: Session, frame: Frame, width: Int, height: Int, savedPoint: FloatArray?,
+               savedWidth: Float?, confirmRequested: Boolean): DoorOverlay {
+        currentSave = null
+        val tap = pendingTap
+        pendingTap = null
+        val locked = doorway
+        val cameraState = frame.camera.trackingState
+        val tracking = locked?.trackingState(cameraState) ?: cameraState
+        if (locked != null && tracking == TrackingState.STOPPED) {
             reset()
-            startupMessage = "Tracking paused. Move slowly, then face the same doorway from inside and align again."
+            startupMessage = "Doorway tracking was lost. Face the same doorway and confirm its corners again."
             return DoorOverlay(startupMessage, emptyList(), false, false)
+        }
+        if (locked != null && tracking == TrackingState.PAUSED) {
+            return DoorOverlay("Tracking paused. Move slowly along a shelf edge or label.",
+                emptyList(), false, false, ScanPhase.PAUSED)
+        }
+        if (width <= 0 || height <= 0) return DoorOverlay("Waiting for the camera view.", emptyList(), false, false)
+        if (tracking != TrackingState.TRACKING ||
+            (locked == null && corners.any { it.anchor != null && it.anchor?.trackingState != TrackingState.TRACKING })) {
+            reset()
+            return DoorOverlay("Move the phone slowly near the doorframe to start tracking.", emptyList(), false, false)
         }
         val view = ViewGeometry(frame, width, height)
         val dots = mutableListOf<FloatArray>()
         fun mark(pixel: Pixel?, type: Int) {
             if (pixel != null) dots.add(floatArrayOf(pixel.x, pixel.y, type.toFloat()))
         }
-        try {
-            frame.acquirePointCloud().use { cloud ->
-                val values = cloud.points
-                val stride = max(1, values.remaining() / (4 * 140)) * 4
-                var i = values.position()
-                while (i + 3 < values.limit()) {
-                    if (values[i + 3] >= 0.45f) mark(view.project(DoorVec(values[i], values[i + 1], values[i + 2])), 0)
-                    i += stride
-                }
-            }
-        } catch (_: NotYetAvailableException) {
-            // ARCore may track the camera before a point cloud becomes available.
-        }
-        val tap = pendingTap
-        pendingTap = null
         val sample = tap != null || frame.timestamp - lastSample >= 200_000_000L
-        if (sample) {
-            lastSample = frame.timestamp
-            if (!aligned) sampleCorners(frame, view, tap)
-        }
+        if (sample) lastSample = frame.timestamp
+        if (locked != null) return updateBin(frame, view, locked.currentBasis(), savedPoint, tap, sample, dots)
+
+        if (sample) sampleCorners(frame, view, tap)
         val positions = corners.map { it.position() }
         val pixels = positions.map { it?.let(view::project) }
         for (side in 0..1) mark(pixels[side], (if (corners[side].anchor == null) 4 else 1) + side)
@@ -371,41 +382,63 @@ class DoorTracker {
         val right = pixels[1]
         val order = left != null && right != null && left.x < right.x
         val inside = room != null && room.local(view.eye).z > 0.20f
-        allowConfirm = !aligned && widthMatch && inside && order
-        currentSave = null
-        if (aligned && (!widthMatch || room == null)) {
-            reset()
-            return DoorOverlay("Doorway measurements changed. Align the two upper corners again.", emptyList(), false, false)
-        }
-        if (aligned && room != null) {
-            if (bin != null && bin?.trackingState != TrackingState.TRACKING) clearBin()
-            if (sample && savedPoint == null) sampleBin(frame, view, room, tap)
-            val target = bin?.pose?.translation?.let(DoorVec::from)
-            val restored = savedPoint?.takeIf { it.size == 3 && it.all(Float::isFinite) }?.let(DoorVec::from)
-            val actual = target ?: restored?.let(room::world)
-            val onScreen = actual?.let(view::project)
-            mark(onScreen, 3)
-            if (target != null && validBin) currentSave = room.local(target).array() to room.width
-            val message = when {
-                target != null && !validBin -> "Keep the bin in view and move slightly sideways to verify its surface."
-                target != null -> "Bin position measured. Save it or tap another bin surface."
-                restored != null && onScreen == null -> "Doorway aligned. Turn toward the saved bin."
-                restored != null -> "Doorway aligned. The marker shows the saved bin position."
-                tap != null -> "No measured bin surface here. Move slowly and tap the front of the bin again."
-                else -> "Doorway aligned. Face the bin and tap its front surface."
+        val allowConfirm = widthMatch && inside && order
+        if (confirmRequested && allowConfirm) {
+            val anchor = try {
+                session.createAnchor(room.pose)
+            } catch (_: NotTrackingException) {
+                null
+            } catch (_: ResourceExhaustedException) {
+                null
             }
-            return DoorOverlay(message, dots, false, currentSave != null)
+            if (anchor == null) return DoorOverlay("Hold the doorway in view and tap Confirm again.", dots, true, false)
+            doorway = ConfirmedDoorway(anchor, room.width)
+            corners.forEach { it.clear() }
+            return DoorOverlay(if (savedPoint == null) TURN_TO_BIN else TURN_TO_SAVED_BIN,
+                emptyList(), false, false, ScanPhase.SEEK_BIN)
         }
         val message = when {
             both && room == null -> "Corners must be level and span the opening. Tap either upper corner to correct it."
             both && !widthMatch -> "Width differs from the saved doorway. Check the room and reselect its corners."
             both && !allowConfirm -> "Face both upper corners from inside the room, with left and right in view."
-            allowConfirm -> "Check the markers on the upper opening corners, then confirm the doorway."
+            allowConfirm -> "Check that both markers sit on the upper doorframe corners."
             manual && corners[0].first == null -> "Tap the upper-left opening corner on the solid door frame."
             manual && corners[1].first == null -> "Tap the upper-right opening corner on the solid door frame."
-            corners.any { it.first != null } -> "Move sideways 10–20 cm, keeping the corners visible. Tap a misplaced corner to correct it."
-            else -> "$startupMessage You can also tap the upper-left corner, then the right."
+            corners.any { it.first != null } -> "Slide 10–20 cm sideways. Tap a misplaced corner to adjust it."
+            else -> "$startupMessage Tap the left corner, then the right if needed."
         }
         return DoorOverlay(message, dots, allowConfirm, false)
+    }
+
+    private fun updateBin(frame: Frame, view: ViewGeometry, room: DoorBasis, savedPoint: FloatArray?,
+                          tap: Pixel?, sample: Boolean, dots: MutableList<FloatArray>): DoorOverlay {
+        if (bin?.trackingState == TrackingState.STOPPED) clearBin("Tap the front of the bin again to measure it.")
+        if (sample && savedPoint == null && (tap != null || bin?.trackingState == TrackingState.TRACKING)) {
+            sampleBin(frame, view, room, tap)
+        }
+        if (bin?.trackingState == TrackingState.PAUSED) {
+            return DoorOverlay("Hold the bin in view to resume tracking, or tap its front again.", dots, false, false, ScanPhase.PAUSED)
+        }
+        val target = bin?.pose?.translation?.let(DoorVec::from)
+        val restored = savedPoint?.takeIf { it.size == 3 && it.all(Float::isFinite) }?.let(DoorVec::from)
+        val actual = target ?: restored?.let(room::world)
+        val onScreen = actual?.let(view::project)
+        if (onScreen != null) dots.add(floatArrayOf(onScreen.x, onScreen.y, 3f))
+        if (target != null && validBin) currentSave = room.local(target).array() to room.width
+        val message = when {
+            target != null && !validBin -> "Keep the bin in view and move slightly sideways to verify its surface."
+            target != null -> "Bin position measured. Save it or tap another bin surface."
+            actual != null && onScreen == null -> turnTowardBin(DoorVec.from(
+                frame.camera.displayOrientedPose.inverse().transformPoint(actual.array())))
+            restored != null -> "The marker shows the saved bin position."
+            else -> binPrompt
+        }
+        val phase = if (onScreen != null && (restored != null || validBin)) ScanPhase.TARGET else ScanPhase.SEEK_BIN
+        return DoorOverlay(message, dots, false, currentSave != null, phase)
+    }
+
+    private companion object {
+        const val TURN_TO_BIN = "Doorway locked. Turn away from the door and tap the bin front."
+        const val TURN_TO_SAVED_BIN = "Doorway locked. Turn away from the door toward the saved bin."
     }
 }

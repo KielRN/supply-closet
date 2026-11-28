@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Seed data for procedures and supplies
 
 ### Changed
+- Finder opens with an interactive room preview, level and XP progress, and a one-tap AR hunt for a mapped target. The camera guides doorway alignment, gives off-screen turn directions and marks the saved bin with a diamond. Tapping **Found it** in the camera uses the existing supply confirmation flow. Search, plain shelf and bin directions, and bounties remain available.
+- Android room setup and Finder now lock the doorway at confirmation. Users can turn toward a side-wall bin with the doorway out of view. A brief tracking pause hides the marker and keeps the confirmed doorway for recovery.
 - Updated `TagSupplyScreen` (`supply-closet/lib/screens/tag/tag_supply_screen.dart`) to open directly to instant search and glove-friendly 1-tap common supply buttons instead of waiting on the barcode camera (`DEC-011`).
 - Updated `ROADMAP.md` and `DECISIONS.md` (`DEC-008`) to center Track 3 on the 3-Layer "God's Eye View" Digital Twin (Point Cloud localization + Clickable 3D Bin Boxes + Gaussian Splat visual layer).
 - Reconciled documentation across [`prd.md`](prd.md), [`mvp-launch-recommendations-checklist.md`](mvp-launch-recommendations-checklist.md), and [`supply-closet/SETUP.md`](supply-closet/SETUP.md); removed unused `graphify-out/` artifacts.

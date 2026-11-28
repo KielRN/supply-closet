@@ -1,7 +1,6 @@
 # SupplyCloset (`supplycloset.app`)
 
-> **"Never hunt for supplies again."**  
-> A nurse-first mobile app that combines procedure supply checklists, crowdsourced shelf/bin locations, barcode scanning, and AR guidance so hospital nurses can find what they need in seconds.
+SupplyCloset is an AR game for hospital nurses. **The goal is to earn ownership of a supply closet** by helping teammates find what's actually on the shelves. Each time a nurse tags a bin or confirms a location, the next person on the floor has a better map.
 
 **Owner:** Texas AI Consulting, LLC (SDVOSB)  
 **Primary Trackers:** [ROADMAP.md](ROADMAP.md) · [DECISIONS.md](DECISIONS.md) · [USER.md](USER.md) · [CHANGELOG.md](CHANGELOG.md) · [AGENTS.md](AGENTS.md)
@@ -10,12 +9,15 @@
 
 ## Why SupplyCloset Exists
 
-Hospital nurses lose up to **60 minutes per shift** hunting for supplies in disorganized unit supply rooms whose layouts change from floor to floor. Travel nurses, float-pool RNs, and new hires feel this pain on every shift.
+The primary design audience is bedside nurses, especially women ages 25–35. The game welcomes nurses of every age and gender. New hires, travel nurses and float nurses have the most to learn about an unfamiliar floor. During an emergency such as chest tube placement, even an experienced nurse may need equipment they rarely handle. The aim is less time searching and more time with patients.
 
-SupplyCloset solves this without requiring hospitals to install RFID hardware, beacons, or IT integrations:
-1. **Pick a Procedure:** Choose from 20 common nursing procedures (IV start, Foley catheter, wound care, etc.) to get an instant supply checklist.
-2. **Find Every Item:** See the exact **Shelf + Bin** location on your unit—with optional doorway-initialized AR camera guidance and a planned 3D room overview.
-3. **Tag & Confirm in Seconds:** Scan a barcode or tap to confirm an item is still in its bin, earning XP, shift streaks, and unit leaderboard ranks while keeping the map fresh for the next nurse.
+### How the game helps the floor
+
+1. **Choose a target.** Search for a supply or start with one of the 20 procedure supply checklists. Finder shows the shelf and bin. For a mapped bin on Android, start an AR hunt, confirm the doorway and follow the marker.
+2. **Help the next nurse.** Tag a new location, confirm an existing bin or claim a supply bounty. These contributions earn XP and build progress on the unit leaderboard.
+3. **Earn a place in the room.** Today, the room's top tagger becomes **Room Captain** and can pin hints. The ownership goal builds on that role. The first planned owner privilege is changing the room's in-app name. Additional points and the option to decorate an owned closet in AR are future features.
+
+The business depends on nurses enjoying the game enough to contribute again when stock moves. Its value to the floor is whether another nurse can use that contribution to find a supply faster. Future procedure pages can also link to an instructional video or general guidelines alongside the supply checklist.
 
 ---
 
@@ -37,7 +39,7 @@ See [ROADMAP.md](ROADMAP.md) for the complete status table.
 ```text
 SupplyCloset/
 ├── README.md                                 # Project overview and doc index (you are here)
-├── ROADMAP.md                                # Master roadmap with 🟢/🔴 status tables
+├── ROADMAP.md                                # Completed work, MVP priorities, post-MVP plans and wishlist
 ├── DECISIONS.md                              # Product, technical, GTM, and funding decision log
 ├── AGENTS.md                                 # Instructions and guardrails for AI coding agents
 ├── CHANGELOG.md                              # Release and milestone history
@@ -60,7 +62,7 @@ SupplyCloset/
 
 | Document | Purpose |
 | :--- | :--- |
-| **[ROADMAP.md](ROADMAP.md)** | Current status (`🟢` / `🔴`) across app, launch, spatial/AR, GTM, and SBIR funding tracks |
+| **[ROADMAP.md](ROADMAP.md)** | 🟢 Done · 🔴 Required/current work · 🟡 Planned after MVP · 🔵 Optional production wishlist |
 | **[DECISIONS.md](DECISIONS.md)** | Authoritative log reconciling product, architecture, security, GTM, and grant decisions |
 | **[USER.md](USER.md)** | Simple step-by-step phone setup & room-testing guide (**Moto G Stylus 5G - 2024**) |
 | **[AGENTS.md](AGENTS.md)** | Workspace instructions, commands, and safety invariants for AI assistants |

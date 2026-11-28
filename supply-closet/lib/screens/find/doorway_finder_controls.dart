@@ -1,21 +1,81 @@
 import 'package:flutter/material.dart';
+import '../../config/theme.dart';
 import '../../models/supply_item.dart';
 import '../../models/supply_room.dart';
 import '../../models/user_profile.dart';
 import '../../services/doorway_scan.dart';
 import '../room/room_initiation_screen.dart';
 
+class SupplyDetailsSheet extends StatelessWidget {
+  const SupplyDetailsSheet({
+    super.key,
+    required this.item,
+    required this.room,
+    required this.profile,
+    required this.alreadyFound,
+    required this.onPreview,
+  });
+
+  final SupplyItem item;
+  final SupplyRoom room;
+  final UserProfile? profile;
+  final bool alreadyFound;
+  final VoidCallback onPreview;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (RoomInitiationScreen.usesDoorwayScanner)
+            DoorwayFinderControls(room: room, profile: profile, supply: item,
+              onFound: alreadyFound ? null : () => Navigator.pop(context, true))
+          else ...[
+            Text(item.name, style: Theme.of(context).textTheme.titleLarge),
+            Text(item.location.displayLabel, style: Theme.of(context).textTheme.headlineMedium),
+            TextButton(onPressed: () {
+              Navigator.pop(context);
+              onPreview();
+            }, child: const Text('Open room view')),
+          ],
+          const Divider(height: 24),
+          FilledButton.icon(
+            onPressed: alreadyFound ? null : () => Navigator.pop(context, true),
+            icon: const Icon(Icons.check_rounded),
+            label: Text(alreadyFound ? 'Marked as found' : 'Found it'),
+            style: FilledButton.styleFrom(backgroundColor: SupplyClosetColors.tealDark,
+              minimumSize: const Size.fromHeight(52)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            child: const Text('Report missing'),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
 /// Finds the selected supply using only a measurement saved for its exact bin.
 class DoorwayFinderControls extends StatefulWidget {
   final SupplyRoom room;
   final UserProfile? profile;
   final SupplyItem? supply;
+  final bool featured;
+  final VoidCallback? onFound;
+  final DoorwayScanService? scanner;
 
   const DoorwayFinderControls({
     super.key,
     required this.room,
     required this.profile,
     required this.supply,
+    this.featured = false,
+    this.onFound,
+    this.scanner,
   });
 
   @override
@@ -23,7 +83,7 @@ class DoorwayFinderControls extends StatefulWidget {
 }
 
 class _DoorwayFinderControlsState extends State<DoorwayFinderControls> {
-  final _scanner = DoorwayScanService();
+  late final _scanner = widget.scanner ?? DoorwayScanService();
   Future<DoorwayMap?>? _load;
   bool _wasCurrent = false;
   bool _finding = false;
@@ -79,8 +139,14 @@ class _DoorwayFinderControlsState extends State<DoorwayFinderControls> {
         label: supplyName == null ? bin : '$supplyName · $bin',
         point: map.bins[key]!,
         width: map.width,
+        claimSupply: widget.onFound != null,
       );
-      if (mounted) setState(() => _message = result.message);
+      if (!mounted) return;
+      if (result.status == 'found') {
+        widget.onFound?.call();
+      } else if (result.status != 'cancelled') {
+        setState(() => _message = result.message);
+      }
     } catch (_) {
       if (mounted) setState(() => _message = 'AR is unavailable. Use the shelf and bin labels.');
     } finally {
@@ -101,21 +167,27 @@ class _DoorwayFinderControlsState extends State<DoorwayFinderControls> {
         final key = supply != null ? supplyKey : map?.bins.keys.lastOrNull;
         final mapped = key != null && map != null && map.bins.containsKey(key);
         final ready = snapshot.connectionState == ConnectionState.done;
+        final featured = widget.featured;
+        final accent = featured ? const Color(0xFF91F4D1) : SupplyClosetColors.tealDark;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (supply != null || mapped) ...[
-              Text(supply?.name ?? 'Last mapped bin', style: Theme.of(context).textTheme.titleLarge),
+              Text(supply?.name ?? 'Last mapped bin', style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: featured ? Colors.white : null, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Text(supply?.location.displayLabel ?? DoorwayMap.binLabel(key!),
-                style: Theme.of(context).textTheme.headlineMedium),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(color: accent)),
               const SizedBox(height: 12),
             ],
             if (mapped)
-              ElevatedButton.icon(
+              FilledButton.icon(
                 onPressed: _finding || !ready ? null : () => _find(map, key),
-                icon: const Icon(Icons.view_in_ar),
-                label: const Text('Find from doorway'),
+                style: FilledButton.styleFrom(backgroundColor: accent,
+                  foregroundColor: featured ? const Color(0xFF092C26) : Colors.white,
+                  minimumSize: const Size.fromHeight(50)),
+                icon: const Icon(Icons.center_focus_strong_rounded),
+                label: Text(featured ? 'Start AR hunt' : 'Find from doorway'),
               ),
             if (!_hasScope || snapshot.hasError || (ready && !mapped))
               Padding(
@@ -125,21 +197,24 @@ class _DoorwayFinderControlsState extends State<DoorwayFinderControls> {
                     : snapshot.hasError ? 'Could not load the doorway map on this phone.'
                     : supply == null ? 'No bins mapped on this phone yet.'
                     : supplyKey == null ? 'Tag a shelf and bin for this item to use doorway tracking.'
-                    : 'This bin has no saved position on this phone.',
-                  style: const TextStyle(fontSize: 16),
+                    : 'Map this bin to find it with the camera.',
+                  style: TextStyle(fontSize: 16, color: featured ? Colors.white70 : null),
                 ),
               ),
             if (_message.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Semantics(liveRegion: true, child: Text(_message, style: const TextStyle(fontSize: 16))),
+                child: Semantics(liveRegion: true, child: Text(_message,
+                  style: TextStyle(fontSize: 16, color: featured ? Colors.white : null))),
               ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _finding || !_hasScope ? null : _setup,
-              icon: const Icon(Icons.add_location_alt_outlined),
-              label: Text(supplyKey != null && !mapped ? 'Map this bin' : 'Room setup'),
-            ),
+            if (_hasScope && ready && (!mapped || supply == null))
+              Align(alignment: Alignment.centerLeft, child: TextButton.icon(
+                onPressed: _finding ? null : _setup,
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48),
+                    foregroundColor: accent),
+                icon: const Icon(Icons.add_location_alt_outlined),
+                label: Text(supplyKey != null && !mapped ? 'Map this bin' : 'Room setup'),
+              )),
           ],
         );
       },

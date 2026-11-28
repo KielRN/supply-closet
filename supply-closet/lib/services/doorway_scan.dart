@@ -101,7 +101,8 @@ class DoorwayScanService {
       {required String roomName,
       required String label,
       List<double>? point,
-      double? width}) async {
+      double? width,
+      bool claimSupply = false}) async {
     if ((point != null && (_point(point) == null || width == null)) ||
         (width != null && _width(width) == null)) {
       throw ArgumentError('Invalid saved doorway or bin.');
@@ -111,6 +112,7 @@ class DoorwayScanService {
         'roomName': roomName,
         'label': label,
         'mode': point == null ? 'place' : 'find',
+        if (claimSupply && point != null) 'claimSupply': true,
         if (point != null) 'point': point,
         if (width != null) 'width': width,
       });

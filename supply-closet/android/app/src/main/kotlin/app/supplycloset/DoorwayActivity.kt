@@ -5,6 +5,8 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.opengl.GLSurfaceView
 import android.os.Bundle
 import android.os.Handler
@@ -18,6 +20,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.PopupMenu
 import android.widget.TextView
 import com.google.ar.core.ArCoreApk
 import com.google.ar.core.Config
@@ -29,8 +32,10 @@ class DoorwayActivity : Activity() {
     private lateinit var surface: GLSurfaceView
     private lateinit var renderer: DoorwayRenderer
     private lateinit var instructions: TextView
+    private lateinit var objective: TextView
     private lateinit var confirm: Button
     private lateinit var save: Button
+    private lateinit var claim: Button
     private var session: Session? = null
     private var resumed = false
     private var running = false
@@ -48,12 +53,20 @@ class DoorwayActivity : Activity() {
         val point = intent.getFloatArrayExtra("point")
         val width = if (intent.hasExtra("width")) intent.getFloatExtra("width", 0f) else null
         renderer = DoorwayRenderer(resources.displayMetrics.density, { windowManager.defaultDisplay.rotation },
-            point, width, { message, canConfirm, canSave ->
+            point, width, { hud ->
                 runOnUiThread {
                     if (running && !isFinishing) {
-                        instructions.text = message
-                        confirm.visibility = if (canConfirm) View.VISIBLE else View.GONE
-                        save.visibility = if (canSave) View.VISIBLE else View.GONE
+                        objective.text = when (hud.phase) {
+                            ScanPhase.DOORWAY -> "01 / 03   ALIGN DOORWAY"
+                            ScanPhase.SEEK_BIN -> if (point == null) "02 / 03   MARK BIN" else "02 / 03   TRACK TARGET"
+                            ScanPhase.TARGET -> if (point == null) "03 / 03   BIN VERIFIED" else "03 / 03   TARGET IN VIEW"
+                            ScanPhase.PAUSED -> "TRACKING PAUSED"
+                        }
+                        instructions.text = hud.message
+                        confirm.visibility = if (hud.canConfirm) View.VISIBLE else View.GONE
+                        save.visibility = if (hud.canSave) View.VISIBLE else View.GONE
+                        claim.visibility = if (intent.getBooleanExtra("claimSupply", false) && point != null &&
+                            hud.phase == ScanPhase.TARGET) View.VISIBLE else View.GONE
                     }
                 }
             }, { (position, measuredWidth) ->
@@ -64,7 +77,8 @@ class DoorwayActivity : Activity() {
                         finish()
                     }
                 }
-            }, { message -> runOnUiThread { finishWith("error", message) } })
+            }, { runOnUiThread { if (resumed) finishWith("found", "Supply marked as found.") } },
+            { message -> runOnUiThread { finishWith("error", message) } })
         buildView()
     }
 
@@ -93,40 +107,78 @@ class DoorwayActivity : Activity() {
         root.addView(surface, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         val header = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(8), dp(16), dp(8))
-            setBackgroundColor(Color.argb(225, 17, 32, 42))
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(6), dp(4), dp(6))
+            setBackgroundColor(Color.argb(232, 10, 26, 37))
         }
-        header.addView(text(intent.getStringExtra("roomName").orEmpty(), 18f))
+        fun headerButton(symbol: String, description: String, action: (View) -> Unit) {
+            header.addView(Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+                text = symbol
+                textSize = 24f
+                setTextColor(Color.WHITE)
+                setPadding(0, 0, 0, 0)
+                contentDescription = description
+                setOnClickListener(action)
+            }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        }
+        headerButton("×", "Close scanner") { finish() }
+        val contextLabels = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), 0, dp(8), 0)
+        }
+        contextLabels.addView(text(intent.getStringExtra("roomName").orEmpty(), 16f))
         val label = intent.getStringExtra("label").orEmpty()
-        if (label.isNotBlank()) header.addView(text(label, 18f))
+        if (label.isNotBlank()) contextLabels.addView(text(label, 18f).apply {
+            setTypeface(typeface, Typeface.BOLD)
+        })
+        header.addView(contextLabels, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        headerButton("⋮", "Scanner options") { button ->
+            PopupMenu(this, button).apply {
+                menu.add("Restart doorway scan")
+                setOnMenuItemClickListener {
+                    if (running) surface.queueEvent { renderer.reset() }
+                    true
+                }
+                show()
+            }
+        }
         root.addView(header, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP))
 
         val footer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(10), dp(12), dp(6))
-            setBackgroundColor(Color.argb(240, 17, 32, 42))
+            setPadding(dp(20), dp(16), dp(20), dp(16))
+            setBackgroundColor(Color.rgb(10, 26, 37))
         }
+        objective = text("AR SCANNER", 16f).apply {
+            typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+            letterSpacing = 0.1f
+            setTextColor(Color.rgb(132, 248, 213))
+            setPadding(0, 0, 0, dp(6))
+        }
+        footer.addView(objective)
         instructions = text("Checking doorway tracking support…", 18f)
         footer.addView(instructions)
-        val buttons = LinearLayout(this).apply { gravity = Gravity.START }
         fun button(label: String, action: () -> Unit): Button {
             return Button(this).apply {
                 text = label
                 isAllCaps = false
-                minHeight = dp(48)
+                textSize = 17f
+                setTextColor(Color.rgb(19, 49, 45))
+                backgroundTintList = ColorStateList.valueOf(Color.rgb(166, 235, 217))
+                minHeight = dp(52)
                 minWidth = dp(48)
                 setOnClickListener { action() }
-                buttons.addView(this)
+                footer.addView(this, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                    topMargin = dp(8)
+                })
             }
         }
-        button("Close") { finish() }
-        button("Reset") { if (running) surface.queueEvent { renderer.reset() } }
         confirm = button("Confirm") { surface.queueEvent { renderer.confirm() } }
         save = button("Save bin") { surface.queueEvent { renderer.save() } }
+        claim = button("Found it") { surface.queueEvent { renderer.confirmFound() } }
+        claim.visibility = View.GONE
         confirm.visibility = View.GONE
         save.visibility = View.GONE
-        footer.addView(buttons)
         root.addView(footer, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
         setContentView(root)
     }

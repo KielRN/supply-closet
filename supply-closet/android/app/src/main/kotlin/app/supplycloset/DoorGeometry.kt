@@ -1,7 +1,11 @@
 package app.supplycloset
 
+import com.google.ar.core.Pose
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** ARCore world distances and all persisted room coordinates are in metres. */
@@ -36,12 +40,9 @@ internal data class SightLine(val eye: DoorVec, val direction: DoorVec) {
     }
 }
 
-internal data class DoorBasis(val origin: DoorVec, val right: DoorVec, val inside: DoorVec, val width: Float) {
-    fun world(local: DoorVec) = origin + right * local.x + DoorVec(0f, local.y, 0f) + inside * local.z
-    fun local(world: DoorVec): DoorVec {
-        val d = world - origin
-        return DoorVec(d.dot(right), d.y, d.dot(inside))
-    }
+internal data class DoorBasis(val pose: Pose, val width: Float) {
+    fun world(local: DoorVec) = DoorVec.from(pose.transformPoint(local.array()))
+    fun local(world: DoorVec) = DoorVec.from(pose.inverse().transformPoint(world.array()))
 
     fun matchesWidth(saved: Float?) = saved == null ||
         (saved.isFinite() && abs(width - saved) <= max(0.07f, saved * 0.075f).coerceAtMost(0.13f))
@@ -52,8 +53,22 @@ internal data class DoorBasis(val origin: DoorVec, val right: DoorVec, val insid
             val horizontal = DoorVec(difference.x, 0f, difference.z)
             val width = horizontal.length()
             if (width !in 0.57f..2.5f || abs(difference.y) > 0.08f) return null
-            val x = horizontal.unit()
-            return DoorBasis((left + right) * 0.5f, x, DoorVec(-x.z, 0f, x.x), width)
+            // At confirmation +X points along the lintel to the right, +Y up and +Z into the room.
+            val halfYaw = atan2(-horizontal.z, horizontal.x) / 2f
+            val origin = (left + right) * 0.5f
+            val pose = Pose(origin.array(), floatArrayOf(0f, sin(halfYaw), 0f, cos(halfYaw)))
+            return DoorBasis(pose, width)
         }
+    }
+}
+
+/** Camera-local coordinates use +X to the display's right, +Y up and -Z forward. */
+internal fun turnTowardBin(cameraTarget: DoorVec): String {
+    val (x, y, z) = cameraTarget
+    return when {
+        z > 0 && abs(x) < z * 0.2f -> "Turn around slowly toward the saved bin."
+        z <= 0 && abs(y) > abs(x) -> if (y > 0) "Tilt up toward the bin." else "Tilt down toward the bin."
+        x < 0 -> "Turn left toward the bin."
+        else -> "Turn right toward the bin."
     }
 }

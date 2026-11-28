@@ -1,6 +1,6 @@
 # SupplyCloset — Decisions Log
 
-**Last Updated:** November 23, 2026  
+**Last Updated:** November 28, 2026
 **Related Docs:** [ROADMAP.md](ROADMAP.md) · [README.md](README.md) · [AGENTS.md](AGENTS.md)
 
 This document is the single source of truth for major product, technical, commercial, and funding decisions. When earlier documents (such as the original April 2026 [PRD](prd.md) or [Technical Architecture](tech-architecture.md)) differ from newer strategy docs, the decisions recorded here govern.
@@ -28,11 +28,18 @@ This document is the single source of truth for major product, technical, commer
 | 🟢 | **DEC-013** | 2026-11-09 | **Multi-Room Unit Hierarchy, Avatars & Room Captain Hints** | Units (`Med 3A`, `Med 3B`) support multiple supply rooms (`Add Room` in Tag & Settings, switch rooms in HUD, future Door Sign OCR); users customize Display Name + Avatar/Photo; top room tagger becomes **Room Captain (+150 XP Trophy)** and can pin spatial **Captain Hints** in the room |
 | 🟢 | **DEC-014** | 2026-11-16 | **Room-Aware Sticky Feature Dots & Finger-in-Bin Detection** | Replaced static 2D scan overlay with on-device corner/edge feature extraction (`CameraImage` YUV420 stream), native Android 3D orientation sensors (`Sensor.TYPE_GAME_ROTATION_VECTOR`), triangulation mesh, and 3D Bin Box finger/hand-in-bin + touch read |
 | 🟢 | **DEC-015** | 2026-11-23 | **Firebase Rules Ownership Restored (3DPrintYou Migrated)** | 3DPrintPosters / 3DPrintYou migrated off `gen-lang-client-0675309660` to dedicated `app-3dprintyou` on 2026-11-23; SupplyCloset again owns and deploys `supply-closet/firebase/firestore.rules` directly |
+| 🟢 | **DEC-016** | 2026-11-28 | **Closet ownership is the game objective** | Reward nurses for sharing accurate locations, with room ownership and naming as the game goal |
 | 🔴 | **OPEN-001** | 2026-11-07 | **Phase I Pilot Site & Advisors** | Select nursing simulation lab / unit partner and CV + nursing advisors for the NSF pitch and proposal |
 
 ---
 
 ## Detailed Decision Records
+
+### DEC-016 — Earn ownership by helping the floor
+
+SupplyCloset is an AR game for bedside nurses. Players work toward owning a supply closet by keeping its supply locations useful to others. Room Captain is the existing foundation. The first planned owner privilege is renaming the room in the app. XP is available today. Additional points and owner-placed AR decorations are later enhancements.
+
+The business goal is repeat participation that keeps the map accurate. Judge success by how readily a nurse new to a floor can find an item, including a rarely used supply needed urgently. Future procedure learning links should sit alongside the supply checklist. Delivery priorities are tracked in [ROADMAP.md](ROADMAP.md).
 
 ### DEC-001: Flutter + Firebase Serverless Stack
 - **Date:** April 12, 2026
@@ -90,6 +97,7 @@ This document is the single source of truth for major product, technical, commer
 - **Status:** 🟢 Active
 - **Context:** Requiring hospitals to print and stick QR codes, AprilTags, or Bluetooth beacons inside supply closets creates adoption friction and institutional pushback.
 - **Decision:** Keep SupplyCloset 100% hardware-free. For AR mode, nurses stand at the supply closet entrance threshold and tap `Set Start` (or `Recenter`) to initialize the local coordinate origin, with plain shelf/bin text always visible as a fallback.
+- **Android pilot, November 27, 2026.** Confirming the two upper frame corners from inside the room establishes a session anchor at the doorway. Nurses can then turn toward any measured bin with the doorway out of view. During a tracking pause the scanner hides markers and suspends saving until tracking recovers.
 - **Docs Reconciled:** [mvp-launch-recommendations-checklist.md](mvp-launch-recommendations-checklist.md).
 
 ### DEC-008: 3-Layer "God's Eye View" Digital Twin Architecture
@@ -128,7 +136,7 @@ This document is the single source of truth for major product, technical, commer
 - **Context:** Initial phone testing on the Moto G Stylus 5G (2024) showed that tagging a single supply with `(0,0,0)` coordinates into an unmapped room made the Finder screen unhelpful. Nurses need spatial room context, clear gaming-style directional indicators, and a way to request untagged supplies.
 - **Decision:**
   1. **Room Initiation (+250 XP):** If a supply room is not yet initiated in Firestore, prompt a 3-step doorway scan (`RoomInitiationScreen`) that captures the Gaussian Splat / point cloud preview, pins 3D Shelf Racks (`Shelf A`, `Shelf B`, `Shelf C`), and awards **+250 XP** (`initiateRoom`) + the `room_pioneer` badge.
-  2. **Gaming Spatial Finder (`ArFinderScreen`):** Combine an interactive **3D Gaussian Splat "God's Eye View"** (click-to-fly camera + layer toggles) with a **First-Person Gaming AR HUD** (Compass Ribbon, Top-Right Mini-Radar, 360° Off-Screen Edge Turn Chevrons, 3D Floor Path Chevrons, and Target Lock Diamond).
+  2. **Finder (refined November 28, 2026).** Lead with the interactive room preview, the selected supply and the action to start its AR hunt. Show level progress from the user's XP and keep bounties beside the searchable supply targets. Inside the camera, guide the nurse from doorway alignment to the tracked bin. The nurse confirms finding the item. Shelf and bin text stays available throughout.
   3. **User-Initiated Supply Bounties (+50 Bonus XP):** When a nurse needs an important supply that hasn't been tagged yet (or is missing from its bin), she can post a **Supply Bounty** (`BountyBoardSheet`). Another nurse ("Bounty Hunter") who locates and tags that supply earns **+50 Bonus XP** (`claimBounty`) + the `bounty_hunter` badge.
 
 ### DEC-013: Multi-Room Floor Hierarchy (`Med 3A`), Custom Avatars & Room Captain Spatial Hints
