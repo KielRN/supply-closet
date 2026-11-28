@@ -80,7 +80,6 @@ We use a **3-Layer Hybrid Spatial Model** from a single 5-minute room scan (see 
 | :---: | :--- | :--- | :--- |
 | 🟢 | **Doorway "Set Start" & Room Initiation (+250 XP)** | Nurses scan an unmapped room from the doorway, pin Shelf A/B/C in 3D space, and earn +250 XP | `RoomInitiationScreen` (`DEC-012`) |
 | 🟢 | **Gaming AR HUD & 360° Nav Indicators** | Compass tape, mini-map radar, off-screen turn chevrons (`◄◄ TURN LEFT`), floor path chevrons, and target lock diamond | Runs on-device in `ArFinderScreen` |
-| 🟢 | **Hunt for supplies in AR** | Preview the room and start a hunt for a mapped bin in one tap | The camera marks the target. Search, shelf and bin directions, and bounties are available in Finder. |
 | 🟢 | **"God's Eye View" & 3DGS Research** | Evaluated `bilawalsidhu/gods-eye-view`, Three.js, Gaussian Splats, Point Clouds, and Cloud Anchors | Documented in `reviews/2026-10-21-spatial-product-research.md` |
 | 🟢 | **Layer 2: Clickable 3D Bin Boxes ("God's Eye View")** | Interactive 3D room view where selecting a supply flies the camera to the glowing bin | Built in `ArFinderScreen` (`_GodsEyeSplatPainter`) |
 | 🟢 | **Layer 3: Gaussian Splat Visual Layer** | 3D Gaussian Splat layer rendered over the clickable 3D shelf boxes with instant ON/OFF toggle | Built in `ArFinderScreen` & `RoomInitiationScreen` |

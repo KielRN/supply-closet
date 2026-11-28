@@ -20,22 +20,21 @@ import '../../widgets/user_avatar.dart';
 import '../room/room_initiation_screen.dart';
 import '../bounty/bounty_board_sheet.dart';
 import 'doorway_finder_controls.dart';
-import 'supply_finder_list.dart';
 
-/// Searchable shelf and bin directions with an optional spatial room preview.
+/// Gaming-style Spatial Finder Screen combining:
+/// 1. "God's Eye View" 3D Gaussian Splat + Shelf/Bin Volume Viewer
+/// 2. First-Person Gaming AR HUD (Compass Ribbon, Mini-Radar, 360° Off-Screen
+///    Edge Chevrons, 3D Floor Path Chevrons, and Target Lock Diamond)
+/// 3. User-Initiated Supply Bounty Creation when a needed supply isn't tagged yet
 class ArFinderScreen extends StatefulWidget {
   final String? procedureId;
   final List<String>? targetSupplyNames;
-  final bool _roomPreview;
 
   const ArFinderScreen({
     super.key,
     this.procedureId,
     this.targetSupplyNames,
-  }) : _roomPreview = false;
-
-  const ArFinderScreen._preview({this.procedureId, this.targetSupplyNames})
-      : _roomPreview = true;
+  });
 
   @override
   State<ArFinderScreen> createState() => _ArFinderScreenState();
@@ -75,7 +74,7 @@ class _ArFinderScreenState extends State<ArFinderScreen> {
     _arSupported = !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS);
-    if (widget._roomPreview && !RoomInitiationScreen.usesDoorwayScanner) {
+    if (!RoomInitiationScreen.usesDoorwayScanner) {
       _scannerEngine = SpatialRoomScannerEngine(
       onFingerReadBin: (shelfId, binNumber) {
         if (!mounted || !_useArCamera) return;
@@ -171,7 +170,7 @@ class _ArFinderScreenState extends State<ArFinderScreen> {
 
   @override
   void dispose() {
-    if (widget._roomPreview && !RoomInitiationScreen.usesDoorwayScanner) {
+    if (!RoomInitiationScreen.usesDoorwayScanner) {
       _scannerEngine.removeListener(_onScannerEngineUpdated);
       _scannerEngine.dispose();
     }
@@ -267,7 +266,7 @@ class _ArFinderScreenState extends State<ArFinderScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Marked ${supply.name} as found.',
+            '✓ Grabbed ${supply.name} from ${supply.location.displayLabel} (+${AppConstants.pointsConfirmExisting} XP)!',
           ),
           backgroundColor: SupplyClosetColors.successDark,
           duration: const Duration(seconds: 2),
@@ -341,7 +340,7 @@ class _ArFinderScreenState extends State<ArFinderScreen> {
       _foundSupplyIds.clear();
     }
     return Scaffold(
-      backgroundColor: widget._roomPreview ? const Color(0xFF020617) : SupplyClosetColors.warmWhite,
+      backgroundColor: const Color(0xFF020617),
       body: StreamBuilder<SupplyRoom>(
         key: ValueKey(scope),
         stream: _roomStream,
@@ -360,79 +359,6 @@ class _ArFinderScreenState extends State<ArFinderScreen> {
                   supplies.isNotEmpty ? supplies[activeIdx] : null;
               _currentActiveSupply = activeSupply;
               _currentRoomId = roomId;
-
-              if (!widget._roomPreview) {
-                void preview([SupplyItem? item]) {
-                  Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => ArFinderScreen._preview(
-                      procedureId: widget.procedureId,
-                      targetSupplyNames: item == null ? widget.targetSupplyNames : [item.name],
-                    ),
-                  ));
-                }
-
-                void requests() => BountyBoardSheet.show(context,
-                  facilityId: facilityId, unitId: unitId, roomId: roomId, room: room,
-                  initialSupplyNameToPost: _searchQuery.isEmpty ? null : _searchQuery,
-                  onHuntBounty: (b) => context.go(Uri(path: '/tag', queryParameters: {
-                    'supply': b.supplyName, 'bountyId': b.id,
-                  }).toString()),
-                );
-
-                return SupplyFinderList(
-                  roomName: room.name, unitName: unitName, controller: _searchController,
-                  supplies: supplies, found: _foundSupplyIds,
-                  xp: profile?.points,
-                  roomView: _buildGodsEyeSplatViewport(room: room, supplies: supplies,
-                    activeSupply: activeSupply, overview: true),
-                  huntControls: RoomInitiationScreen.usesDoorwayScanner
-                      ? DoorwayFinderControls(
-                          key: ValueKey((scope, activeSupply?.id)), room: room, profile: profile,
-                          supply: activeSupply, featured: true,
-                          onFound: activeSupply == null || _foundSupplyIds.contains(activeSupply.id)
-                              ? null : () {
-                                  if (_roomScope == scope) _confirmGrabbed(activeSupply, roomId);
-                                },
-                        )
-                      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          if (activeSupply != null) Text('${activeSupply.name}\n${activeSupply.location.displayLabel}',
-                            style: const TextStyle(color: Colors.white, fontSize: 18)),
-                          FilledButton.icon(onPressed: () => preview(activeSupply),
-                            icon: const Icon(Icons.view_in_ar_rounded), label: const Text('Explore room')),
-                        ]),
-                  loading: !supplySnap.hasData && supplySnap.connectionState == ConnectionState.waiting,
-                  hasError: supplySnap.hasError,
-                  onRetry: () => setState(() {
-                    _suppliesStream = _firestore.suppliesInRoom(facilityId, unitId, roomId);
-                  }),
-                  onRoom: () => RoomSwitcherSheet.show(context, facilityId: facilityId, unitId: unitId, unitName: unitName),
-                  onSetup: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) =>
-                    RoomInitiationScreen(roomId: roomId, roomName: room.name, roomIsInitiated: room.isInitiated))),
-                  onRequests: requests,
-                  onTag: () => context.go(Uri(path: '/tag', queryParameters:
-                    _searchQuery.isEmpty ? null : {'supply': _searchQuery}).toString()),
-                  onHints: () => CaptainHintSheet.show(context, facilityId: facilityId, unitId: unitId, room: room),
-                  onPreview: preview,
-                  onSelect: (item) async {
-                    _selectSupply(supplies.indexOf(item), supplies, room);
-                    FocusManager.instance.primaryFocus?.unfocus();
-                    final found = await showModalBottomSheet<bool>(
-                      context: context, useSafeArea: true, isScrollControlled: true, showDragHandle: true,
-                      builder: (_) => SupplyDetailsSheet(
-                        item: item, room: room, profile: profile,
-                        alreadyFound: _foundSupplyIds.contains(item.id),
-                        onPreview: () => preview(item),
-                      ),
-                    );
-                    if (!mounted || found == null || _roomScope != scope) return;
-                    if (found) {
-                      await _confirmGrabbed(item, roomId);
-                    } else {
-                      await _reportMissingAndOfferBounty(item, facilityId, unitId, roomId, room);
-                    }
-                  },
-                );
-              }
 
               return Stack(
                 children: [
@@ -516,7 +442,6 @@ class _ArFinderScreenState extends State<ArFinderScreen> {
     required SupplyRoom room,
     required List<SupplyItem> supplies,
     required SupplyItem? activeSupply,
-    bool overview = false,
   }) {
     return GestureDetector(
       onHorizontalDragUpdate: (details) {
@@ -533,7 +458,6 @@ class _ArFinderScreenState extends State<ArFinderScreen> {
           showGaussianSplat: _showGaussianSplat,
           showBinBoxes: _showBinBoxes,
           orbitAngle: _orbitAngle,
-          overview: overview,
         ),
         child: const SizedBox.expand(),
       ),
@@ -1691,7 +1615,6 @@ class _GodsEyeSplatPainter extends CustomPainter {
   final bool showGaussianSplat;
   final bool showBinBoxes;
   final double orbitAngle;
-  final bool overview;
 
   _GodsEyeSplatPainter({
     required this.room,
@@ -1701,7 +1624,6 @@ class _GodsEyeSplatPainter extends CustomPainter {
     required this.showGaussianSplat,
     required this.showBinBoxes,
     required this.orbitAngle,
-    this.overview = false,
   });
 
   @override
@@ -1743,7 +1665,7 @@ class _GodsEyeSplatPainter extends CustomPainter {
     canvas.drawCircle(doorPt, 14, doorPaint);
     _drawLabel(
       canvas,
-      overview ? 'DOORWAY' : '🚪 DOORWAY (0,0,0)',
+      '🚪 DOORWAY (0,0,0)',
       doorPt + const Offset(0, 18),
       SupplyClosetColors.tealLight,
     );
@@ -1799,14 +1721,6 @@ class _GodsEyeSplatPainter extends CustomPainter {
           RRect.fromRectAndRadius(rackRect, const Radius.circular(8)),
           rackBorder,
         );
-        if (overview) {
-          final shelfLines = Paint()..color = const Color(0xFF528083)..strokeWidth = 1;
-          for (int row = 1; row < 4; row++) {
-            final y = rackRect.top + rackRect.height * row / 4;
-            canvas.drawLine(Offset(rackRect.left, y), Offset(rackRect.right, y), shelfLines);
-          }
-          canvas.drawLine(rackRect.topCenter, rackRect.bottomCenter, shelfLines);
-        }
         _drawLabel(
           canvas,
           'SHELF ${shelf.id}',
@@ -1864,14 +1778,12 @@ class _GodsEyeSplatPainter extends CustomPainter {
         canvas.drawCircle(pt, 28, pathPaint);
 
         // Callout Badge above target bin
-        if (!overview) {
-          _drawCalloutCard(
-            canvas,
-            center: pt + const Offset(0, -44),
-            topText: '🎯 ${s.location.displayLabel.toUpperCase()}',
-            bottomText: s.name,
-          );
-        }
+        _drawCalloutCard(
+          canvas,
+          center: pt + const Offset(0, -44),
+          topText: '🎯 ${s.location.displayLabel.toUpperCase()}',
+          bottomText: s.name,
+        );
       }
     }
 
@@ -1892,15 +1804,13 @@ class _GodsEyeSplatPainter extends CustomPainter {
         Paint()..color = SupplyClosetColors.warning,
       );
 
-      if (!overview) {
-        _drawCaptainHintCard(
-          canvas,
-          center: hPt + const Offset(0, 34),
-          captainLine:
-              '👑 $avatarEmoji ${hint.captainName} · Shelf ${hint.shelfId}',
-          hintText: '"${hint.text}"',
-        );
-      }
+      _drawCaptainHintCard(
+        canvas,
+        center: hPt + const Offset(0, 34),
+        captainLine:
+            '👑 $avatarEmoji ${hint.captainName} · Shelf ${hint.shelfId}',
+        hintText: '"${hint.text}"',
+      );
     }
   }
 

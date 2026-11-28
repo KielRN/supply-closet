@@ -7,15 +7,13 @@
 
 ---
 
-## AR Finder hunt build — November 28, 2026
+## UI Revert (Gaming AR HUD & 3D Gaussian Splat Restored) — November 28, 2026
 
-Finder now features the room preview, XP progress and **Start AR hunt** for a mapped target. The Android camera shows three stages and a diamond over the tracked bin. **Found it** confirms the selected supply through the existing reward flow. Flutter analysis, 11 Flutter tests, 6 Android tests and Functions lint passed. The debug APK was installed over the existing app on the Moto and launched successfully. Finder showed the saved target at Shelf A, Bin 1 and opened the native camera at **01 / 03 ALIGN DOORWAY** for the 18G IV Catheter. Physical side-wall placement after the turn still needs an in-room check.
+Reverted the two recent UI simplification passes (`SupplyFinderList`, `SupplyDetailsSheet`, collapsed saved-bins `ExpansionTile`, and simplified `DoorwayActivity` / `DoorwayRenderer` chrome) back to the full-screen **3D Gaussian Splat ("God's Eye View") + First-Person Gaming AR HUD** (`ArFinderScreen`), `DoorwayFinderControls`, `DoorwayRoomSetup`, and ARCore live cyan feature-point cloud overlay from `9f76a36`. Kept all backend functions, Firestore stream caching, XP confirmation profile refresh, and the ARCore doorway room-anchor fix below. Flutter analysis, 8 Flutter unit tests, 6 Android ARCore unit tests, and Cloud Functions lint passed, and the restored debug APK was installed and launched on the Moto G Stylus 5G (`ZY22KP4X7C`).
 
-## Android side-wall bin test — November 27, 2026
+## Android side-wall doorway anchor — November 27, 2026
 
-The simplified Finder and scanner were also installed on the Moto. On the phone, opening **Find** showed the 18G IV Catheter and **Shelf A, Bin 1**. Tapping it exposed **Find from doorway**, **Found it** and **Report missing**. Opening the camera showed the shelf/bin label and doorway tracking prompt. Physical confirmation and the side-wall accuracy check still require movement in the room.
-
-The user tested the ARCore scanner and reported difficulty turning 90° from the doorway to a bin. Room setup and Finder now use a single room anchor after **Confirm** and retain it through temporary tracking pauses. The updated debug APK was installed over the existing app and launched on the Moto G Stylus 5G (2024). The next phone test is to save a side-wall bin with the doorway fully out of view, then reopen Finder and check marker placement and recovery at the shelf. See the [phone test guide](USER.md).
+The user tested the ARCore scanner and reported difficulty turning 90° from the doorway to a bin. Room setup and Finder now lock a single room anchor (`ConfirmedDoorway`) after **Confirm** and retain it through temporary tracking pauses, with camera-relative turn prompts when a saved bin is off-screen. The next phone test is to save a side-wall bin with the doorway fully out of view, then reopen Finder and check marker placement and recovery at the shelf. See the [phone test guide](USER.md).
 
 ## Android doorway pilot — November 21, 2026
 

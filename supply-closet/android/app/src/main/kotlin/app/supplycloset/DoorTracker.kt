@@ -367,6 +367,19 @@ internal class DoorTracker(private var doorway: ConfirmedDoorway? = null) {
         fun mark(pixel: Pixel?, type: Int) {
             if (pixel != null) dots.add(floatArrayOf(pixel.x, pixel.y, type.toFloat()))
         }
+        try {
+            frame.acquirePointCloud()?.use { cloud ->
+                val values = cloud.points
+                val stride = max(1, values.remaining() / (4 * 140)) * 4
+                var i = values.position()
+                while (i + 3 < values.limit()) {
+                    if (values[i + 3] >= 0.45f) mark(view.project(DoorVec(values[i], values[i + 1], values[i + 2])), 0)
+                    i += stride
+                }
+            }
+        } catch (_: NotYetAvailableException) {
+            // ARCore may track the camera before a point cloud becomes available.
+        }
         val sample = tap != null || frame.timestamp - lastSample >= 200_000_000L
         if (sample) lastSample = frame.timestamp
         if (locked != null) return updateBin(frame, view, locked.currentBasis(), savedPoint, tap, sample, dots)
@@ -395,7 +408,7 @@ internal class DoorTracker(private var doorway: ConfirmedDoorway? = null) {
             doorway = ConfirmedDoorway(anchor, room.width)
             corners.forEach { it.clear() }
             return DoorOverlay(if (savedPoint == null) TURN_TO_BIN else TURN_TO_SAVED_BIN,
-                emptyList(), false, false, ScanPhase.SEEK_BIN)
+                dots, false, false, ScanPhase.SEEK_BIN)
         }
         val message = when {
             both && room == null -> "Corners must be level and span the opening. Tap either upper corner to correct it."

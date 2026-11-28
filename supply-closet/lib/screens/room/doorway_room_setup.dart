@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../../config/theme.dart';
 import '../../models/user_profile.dart';
 import '../../providers/gamification_provider.dart';
 import '../../services/doorway_scan.dart';
@@ -209,7 +208,7 @@ class _DoorwayRoomSetupState extends State<DoorwayRoomSetup> {
             Text(widget.roomName, style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 8),
             const Text(
-              'Choose a shelf and bin. In the camera, confirm the doorway, then turn toward the bin.',
+              'Start inside the room facing the doorway. Scan both upper inside corners, then mark the bin. Use this same doorway each time.',
               style: TextStyle(fontSize: 16),
             ),
             const SizedBox(height: 20),
@@ -250,7 +249,6 @@ class _DoorwayRoomSetupState extends State<DoorwayRoomSetup> {
             const SizedBox(height: 12),
             ElevatedButton.icon(
               onPressed: _loaded && !_busy ? _measure : null,
-              style: ElevatedButton.styleFrom(backgroundColor: SupplyClosetColors.tealDark),
               icon: const Icon(Icons.center_focus_strong),
               label: const Text('Measure bin with AR'),
             ),
@@ -264,17 +262,16 @@ class _DoorwayRoomSetupState extends State<DoorwayRoomSetup> {
               OutlinedButton(onPressed: _load, child: const Text('Reload saved bins')),
             if (keys.isNotEmpty) ...[
               const SizedBox(height: 24),
-              ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                title: Text('Saved bins (${keys.length})', style: Theme.of(context).textTheme.titleLarge),
-                children: [for (final key in keys)
-                  ListTile(
-                    title: Text(DoorwayMap.binLabel(key)),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: _busy ? null : () => _find(key),
-                  ),
-                ],
-              ),
+              Text('Saved on this phone', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 4),
+              for (final key in keys)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(DoorwayMap.binLabel(key)),
+                  trailing: const Icon(Icons.view_in_ar),
+                  onTap: _busy ? null : () => _find(key),
+                  subtitle: const Text('Find from doorway'),
+                ),
               if (!_registered)
                 OutlinedButton(onPressed: _busy ? null : _finishRoom, child: const Text('Finish room setup')),
             ],
