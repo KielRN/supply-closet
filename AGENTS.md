@@ -17,7 +17,7 @@ This file provides workspace context, conventions, and guardrails for any AI cod
 
 ### Who we design for and why they play
 
-Design for bedside nurses. The primary design audience is women ages 25–35, and nurses of any age or gender should feel welcome. Think especially of a new hire, travel nurse or float nurse on an unfamiliar floor. A shelf and bin that a regular knows by heart can save a teammate a trip asking around. In an emergency such as chest tube placement, finding a rarely used supply quickly gives the nurse more time with the patient.
+Design for women ages 25–35 who work as bedside nurses. Think especially of a new hire, travel nurse or float nurse on an unfamiliar floor. A shelf and bin that a regular knows by heart can save a teammate a trip asking around. In an emergency such as chest tube placement, finding a rarely used supply quickly gives the nurse more time with the patient.
 
 Gamification is central to the product and business. **The player's goal is to earn ownership of a supply closet in the game.** Make it enjoyable to tag a real location, confirm a bin, or fill a teammate's supply bounty. Show the target, the result and progress toward ownership. Keep AR prominent and shelf/bin directions easy to reach, including during urgent lookups.
 

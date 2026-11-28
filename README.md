@@ -9,7 +9,7 @@ SupplyCloset is an AR game for hospital nurses. **The goal is to earn ownership 
 
 ## Why SupplyCloset Exists
 
-The primary design audience is bedside nurses, especially women ages 25–35. The game welcomes nurses of every age and gender. New hires, travel nurses and float nurses have the most to learn about an unfamiliar floor. During an emergency such as chest tube placement, even an experienced nurse may need equipment they rarely handle. The aim is less time searching and more time with patients.
+SupplyCloset is designed for women ages 25–35 who work as bedside nurses. New hires, travel nurses and float nurses have the most to learn about an unfamiliar floor. During an emergency such as chest tube placement, even an experienced nurse may need equipment they rarely handle. The aim is less time searching and more time with patients.
 
 ### How the game helps the floor
 
